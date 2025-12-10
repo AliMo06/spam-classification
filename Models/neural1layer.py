@@ -17,7 +17,7 @@ from Data.crossvalidation import createFolds
 
 csv_path = os.path.join("Data", "spam.csv")
 df = load_and_clean_data(csv_path)
-print("Data loaded and cleaned!")
+print("Data loaded and cleaned")
 
 #use cleaned text and encode labels
 texts = df["cleaned"].astype(str).tolist()
@@ -29,17 +29,14 @@ print(f"{len(folds)} folds created for cross-validation.")
 
 #vectorize all texts once with tf-idf
 vectorizer = TfidfVectorizer(
-    max_features=10000,
+    max_features=5000,
     ngram_range=(1, 2)   # unigrams + bigrams
 )
 X = vectorizer.fit_transform(texts).toarray()
 y = labels
 
 def build_model(random_state: int = 42) -> MLPClassifier:
-    """
-    Build a 1-hidden-layer neural network using sklearn's MLPClassifier.
-    Equivalent idea to a 1-layer Keras model: one hidden layer + output layer.
-    """
+
     model = MLPClassifier(
         hidden_layer_sizes=(64,),  # one hidden layer with 64 units
         activation="relu",
@@ -95,11 +92,11 @@ avg_predict_time = np.mean(fold_predict_times)
 
 cm = confusion_matrix(all_y_true, all_y_pred)
 
-print("\n=== Cross-Validation Summary (1-Layer NN: sklearn MLP) ===")
+print("\nCross-Validation Summary:")
 for i, acc in enumerate(fold_accuracies, start=1):
     print(f"Fold {i} accuracy: {acc:.4f}")
 print(f"\nAverage accuracy: {avg_accuracy:.4f}")
 print(f"Average training time per fold: {avg_train_time:.3f} s")
 print(f"Average prediction time per fold: {avg_predict_time:.5f} s")
-print("\nConfusion Matrix (all folds combined):")
+print("\nConfusion Matrix (all folds):")
 print(cm)
