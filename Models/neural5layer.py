@@ -4,10 +4,10 @@ import numpy as np
 import pandas as pd
 import joblib
 import tensorflow as tf
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Dense, Dropout
-from tensorflow.keras.optimizers import Adam
-from sklearn.feature_selection.text import TfidfVectorizer
+from keras.models import Sequential
+from keras.layers import Dense, Dropout
+from keras.optimizers import Adam
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import (
     accuracy_score, precision_score, recall_score,
@@ -21,11 +21,13 @@ if project_root not in sys.path:
 
 # Load cleaned data
 from Data.dataprocessing import load_and_clean_data
+from Data.crossvalidation import createFolds
+
 csv_path = os.path.join("Data", "spam.csv")
 df = load_and_clean_data(csv_path)
 
-texts = df["cleaned"]
-labels = df["label"]
+texts = df["cleaned"].astype(str)
+labels = df["label"].map({"ham": 0, "spam": 1}).astype(np.float32)
 
 # TF-IDF features
 vectorizer = TfidfVectorizer(max_features=5000)
@@ -65,9 +67,20 @@ history = model.fit(
     verbose=1
 )
 
+#cross validation
+accuracies = []
+trainTimes = []
+predictTimes = []
+
 # Predictions
 y_pred_probs = model.predict(X_test)
 y_pred = (y_pred_probs > 0.5).astype(int).flatten()
+
+acc = accuracy_score(y_test, y_pred)
+precision = precision_score(y_test, y_pred)
+recall = recall_score(y_test, y_pred)
+f1 = f1_score(y_test, y_pred)
+mcc = matthews_corrcoef(y_test, y_pred)
 
 print("\nModel Results")
 print("Accuracy:", acc)
