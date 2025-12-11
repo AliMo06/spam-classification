@@ -69,26 +69,30 @@ def extract_features(df):
 
 from sklearn.tree import DecisionTreeClassifier
 
-# Extract features
-X, y = extract_features(df)
+def decisionTree():
 
-# Split into train/test
-from sklearn.model_selection import train_test_split
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    # Extract features
+    X, y = extract_features(df)
 
-# Train classifier
-clf = DecisionTreeClassifier(random_state=42)
-clf.fit(X_train, y_train)
+    # Split into train/test
+    from sklearn.model_selection import train_test_split
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
-# Evaluate
-y_pred = clf.predict(X_test)
-from sklearn.metrics import accuracy_score, confusion_matrix
-print("Accuracy:", accuracy_score(y_test, y_pred))
-print("Confusion Matrix:")
-print(confusion_matrix(y_test, y_pred))
+    # Train classifier
+    clf = DecisionTreeClassifier(random_state=42)
+    clf.fit(X_train, y_train)
+
+    # Evaluate
+    y_pred = clf.predict(X_test)
+    from sklearn.metrics import accuracy_score, confusion_matrix
+    print("Accuracy:", accuracy_score(y_test, y_pred))
+    print("Confusion Matrix:")
+    print(confusion_matrix(y_test, y_pred))
 
 
-# Save it
-model_path = os.path.join("Models", "decision_tree_model.joblib")
-joblib.dump(clf, model_path)
-print(f"Model saved to {model_path}")
+    # Save it
+    save_dir = os.path.dirname(os.path.abspath(__file__))
+
+    model_path = os.path.join(save_dir, "decision_tree_model.joblib")
+    joblib.dump(clf, model_path)
+    print(f"Model saved to {model_path}")

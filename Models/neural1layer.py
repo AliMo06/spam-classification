@@ -7,96 +7,97 @@ from sklearn.metrics import accuracy_score, confusion_matrix
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.neural_network import MLPClassifier
 
-#make project root importable
-project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-if project_root not in sys.path:
-    sys.path.insert(0, project_root)
+def neuralOne ():
+    #make project root importable
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    if project_root not in sys.path:
+        sys.path.insert(0, project_root)
 
-from Data.dataprocessing import load_and_clean_data
-from Data.crossvalidation import createFolds
+    from Data.dataprocessing import load_and_clean_data
+    from Data.crossvalidation import createFolds
 
-csv_path = os.path.join("Data", "spam.csv")
-df = load_and_clean_data(csv_path)
-print("Data loaded and cleaned")
+    csv_path = os.path.join("Data", "spam.csv")
+    df = load_and_clean_data(csv_path)
+    print("Data loaded and cleaned")
 
-#use cleaned text and encode labels
-texts = df["cleaned"].astype(str).tolist()
-labels = df["label"].map({"ham": 0, "spam": 1}).values
+    #use cleaned text and encode labels
+    texts = df["cleaned"].astype(str).tolist()
+    labels = df["label"].map({"ham": 0, "spam": 1}).values
 
-#create stratified 5-fold CV based on labels
-folds = createFolds(labels)
-print(f"{len(folds)} folds created for cross-validation.")
+    #create stratified 5-fold CV based on labels
+    folds = createFolds(labels)
+    print(f"{len(folds)} folds created for cross-validation.")
 
-#vectorize all texts once with tf-idf
-vectorizer = TfidfVectorizer(
-    max_features=5000,
-    ngram_range=(1, 2)   # unigrams + bigrams
-)
-X = vectorizer.fit_transform(texts).toarray()
-y = labels
-
-def build_model(random_state: int = 42) -> MLPClassifier:
-
-    model = MLPClassifier(
-        hidden_layer_sizes=(64,),  # one hidden layer with 64 units
-        activation="relu",
-        solver="adam",
-        max_iter=50,               # increase if convergence warnings appear
-        random_state=random_state,
+    #vectorize all texts once with tf-idf
+    vectorizer = TfidfVectorizer(
+        max_features=5000,
+        ngram_range=(1, 2)   # unigrams + bigrams
     )
-    return model
+    X = vectorizer.fit_transform(texts).toarray()
+    y = labels
 
-#cross validation and evaluation
-fold_accuracies = []
-fold_train_times = []
-fold_predict_times = []
+    def build_model(random_state: int = 42) -> MLPClassifier:
 
-all_y_true = []
-all_y_pred = []
+        model = MLPClassifier(
+            hidden_layer_sizes=(64,),  # one hidden layer with 64 units
+            activation="relu",
+            solver="adam",
+            max_iter=50,               # increase if convergence warnings appear
+            random_state=random_state,
+        )
+        return model
 
-for fold_idx, (train_idx, test_idx) in enumerate(folds, start=1):
-    print(f"\n--- Fold {fold_idx} ---")
+    #cross validation and evaluation
+    fold_accuracies = []
+    fold_train_times = []
+    fold_predict_times = []
 
-    X_train, X_test = X[train_idx], X[test_idx]
-    y_train, y_test = y[train_idx], y[test_idx]
+    all_y_true = []
+    all_y_pred = []
 
-    model = build_model(random_state=fold_idx)
+    for fold_idx, (train_idx, test_idx) in enumerate(folds, start=1):
+        print(f"\n--- Fold {fold_idx} ---")
 
-    #train
-    start_train = time.time()
-    model.fit(X_train, y_train)
-    train_time = time.time() - start_train
+        X_train, X_test = X[train_idx], X[test_idx]
+        y_train, y_test = y[train_idx], y[test_idx]
 
-    #predict
-    start_pred = time.time()
-    y_scores = model.predict_proba(X_test)[:, 1]
-    y_pred = model.predict(X_test)
-    predict_time = time.time() - start_pred
+        model = build_model(random_state=fold_idx)
 
-    acc = accuracy_score(y_test, y_pred)
+        #train
+        start_train = time.time()
+        model.fit(X_train, y_train)
+        train_time = time.time() - start_train
 
-    print(f"Fold {fold_idx} accuracy: {acc:.4f}")
-    print(f"Fold {fold_idx} training time: {train_time:.3f} s")
-    print(f"Fold {fold_idx} prediction time: {predict_time:.5f} s")
+        #predict
+        start_pred = time.time()
+        y_scores = model.predict_proba(X_test)[:, 1]
+        y_pred = model.predict(X_test)
+        predict_time = time.time() - start_pred
 
-    fold_accuracies.append(acc)
-    fold_train_times.append(train_time)
-    fold_predict_times.append(predict_time)
+        acc = accuracy_score(y_test, y_pred)
 
-    all_y_true.extend(y_test.tolist())
-    all_y_pred.extend(y_pred.tolist())
+        print(f"Fold {fold_idx} accuracy: {acc:.4f}")
+        print(f"Fold {fold_idx} training time: {train_time:.3f} s")
+        print(f"Fold {fold_idx} prediction time: {predict_time:.5f} s")
 
-avg_accuracy = np.mean(fold_accuracies)
-avg_train_time = np.mean(fold_train_times)
-avg_predict_time = np.mean(fold_predict_times)
+        fold_accuracies.append(acc)
+        fold_train_times.append(train_time)
+        fold_predict_times.append(predict_time)
 
-cm = confusion_matrix(all_y_true, all_y_pred)
+        all_y_true.extend(y_test.tolist())
+        all_y_pred.extend(y_pred.tolist())
 
-print("\nCross-Validation Summary:")
-for i, acc in enumerate(fold_accuracies, start=1):
-    print(f"Fold {i} accuracy: {acc:.4f}")
-print(f"\nAverage accuracy: {avg_accuracy:.4f}")
-print(f"Average training time per fold: {avg_train_time:.3f} s")
-print(f"Average prediction time per fold: {avg_predict_time:.5f} s")
-print("\nConfusion Matrix (all folds):")
-print(cm)
+    avg_accuracy = np.mean(fold_accuracies)
+    avg_train_time = np.mean(fold_train_times)
+    avg_predict_time = np.mean(fold_predict_times)
+
+    cm = confusion_matrix(all_y_true, all_y_pred)
+
+    print("\nCross-Validation Summary:")
+    for i, acc in enumerate(fold_accuracies, start=1):
+        print(f"Fold {i} accuracy: {acc:.4f}")
+    print(f"\nAverage accuracy: {avg_accuracy:.4f}")
+    print(f"Average training time per fold: {avg_train_time:.3f} s")
+    print(f"Average prediction time per fold: {avg_predict_time:.5f} s")
+    print("\nConfusion Matrix (all folds):")
+    print(cm)
