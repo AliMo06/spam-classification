@@ -1,7 +1,15 @@
 import pandas as pd
 import numpy as np
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, classification_report
+from sklearn.metrics import (
+    accuracy_score, 
+    classification_report, 
+    precision_score, 
+    recall_score, 
+    f1_score, 
+    matthews_corrcoef,
+    confusion_matrix
+)
 import torch
 from transformers import AutoTokenizer, AutoModel
 import os
@@ -53,8 +61,12 @@ def bert():
 
         return np.vstack(featureVectors)
 
-    #accurcy list for cross validation
+    #lists for cross validation
     accuracies = []
+    precisions = []
+    recalls = []
+    f1_scores = []
+    mccs = []
 
     #cross validation loop
     for i, (trainIndex, testIndex) in enumerate(folds):
@@ -73,18 +85,41 @@ def bert():
         clf = LogisticRegression(max_iter=500)
         clf.fit(xTrain, yTrain)
 
-        #test model and check accuracy
+        #test model and check stats
         yPredictions = clf.predict(xTest)
-        acc = accuracy_score(yTest, yPredictions)
-        accuracies.append(acc)
 
-        print(f"Accuracy Fold {i+1}: {acc:.4f}") #accuracy to 4 decimals
+        #metric calculations
+        acc = accuracy_score(yTest, yPredictions)
+        prec = precision_score(yTest, yPredictions, pos_label=1)
+        rec = recall_score(yTest, yPredictions, pos_label=1)
+        f1 = f1_score(yTest, yPredictions, pos_label=1)
+        mcc = matthews_corrcoef(yTest, yPredictions)
+
+        #keep metrics
+        accuracies.append(acc)
+        precisions.append(prec)
+        recalls.append(rec)
+        f1_scores.append(f1)
+        mccs.append(mcc)
+
+        print(f"Accuracy Fold {i+1}: {acc:.4f}")
+        print(f"Precision: {prec:.4f}")
+        print(f"Recall: {rec:.4f}")
+        print(f"F1 Score: {f1:.4f}")
+        print(f"MCC: {mcc:.4f}")
+        print("Confusion Matrix:")
+        print(confusion_matrix(yTest, yPredictions))
+        print("Classification Report:")
         print(classification_report(yTest, yPredictions))
+
 
     #output for BERT
     print("\n=== Cross-Validation Summary ===")
-    print("Fold Accuracies:", accuracies)
-    print("Mean CV Accuracy:", np.mean(accuracies))
+    print(f"Mean Accuracy: {np.mean(accuracies):.4f} (+/- {np.std(accuracies):.4f})")
+    print(f"Mean Precision: {np.mean(precisions):.4f} (+/- {np.std(precisions):.4f})")
+    print(f"Mean Recall: {np.mean(recalls):.4f} (+/- {np.std(recalls):.4f})")
+    print(f"Mean F1 Score: {np.mean(f1_scores):.4f} (+/- {np.std(f1_scores):.4f})")
+    print(f"Mean MCC: {np.mean(mccs):.4f} (+/- {np.std(mccs):.4f})")
 
 if __name__ == "__main__":
     bert()
