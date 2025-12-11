@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 from gensim.models import Word2Vec
 from sklearn.naive_bayes import GaussianNB
-from sklearn.metrics import accuracy_score, classification_report
+from sklearn.metrics import accuracy_score, classification_report, precision_score, recall_score, f1_score, matthews_corrcoef
 import os
 import sys
 
@@ -73,6 +73,26 @@ def naiveBayesW2V ():
     print("\n=== Cross-Validation Summary ===")
     print("Fold Accuracies:", accuracies)
     print("Mean CV Accuracy:", np.mean(accuracies))
+    
+    # ================== METRICS SUMMARY ==================
+    # Use the last fold's predictions for metrics summary
+    yTest_last = yTest
+    yPred_last = yPredictions
+
+    acc = accuracy_score(yTest_last, yPred_last)
+    prec = precision_score(yTest_last, yPred_last)
+    rec = recall_score(yTest_last, yPred_last)
+    f1 = f1_score(yTest_last, yPred_last)
+    mcc = matthews_corrcoef(yTest_last, yPred_last)
+
+    print("\n==================== METRICS SUMMARY ====================")
+    print(f"Accuracy: {acc:.4f}")
+    print(f"Precision: {prec:.4f}")
+    print(f"Recall: {rec:.4f}")
+    print(f"F1 Score: {f1:.4f}")
+    print(f"MCC: {mcc:.4f}")
+    print("==========================================================")
+    
 
 if __name__ == "__main__":
     naiveBayesW2V()
