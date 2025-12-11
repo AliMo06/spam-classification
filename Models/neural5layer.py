@@ -97,3 +97,6 @@ def neuralFive ():
     joblib.dump(vectorizer, os.path.join(save_dir, "tfidf_vectorizer.joblib"))
 
     print("\nModel saved!")
+
+if __name__ == "__main__":
+    neuralFive()

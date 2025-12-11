@@ -6,16 +6,19 @@ from Models.nbword2vec import naiveBayesW2V
 from Models.neural1layer import neuralOne
 from Models.neural5layer import neuralFive
 
+import matplotlib
+
+
 if __name__ == "__main__":
-    print("=========RUNNING BERT=========")
+    print("=========RUNNING BERT=========\n")
     bert()
-    print("=========RUNNING Desicion Tree=========")
+    print("\n=========RUNNING Desicion Tree=========\n")
     decisionTree()
-    print("=========RUNNING Naive Bayes=========")
+    print("\n=========RUNNING Naive Bayes=========\n")
     naiveBayes()
-    print("=========RUNNING Naive Bayes (Gaussian, Word2Vec)=========")
+    print("\n=========RUNNING Naive Bayes (Gaussian, Word2Vec)=========\n")
     naiveBayesW2V()
-    print("=========RUNNING 1 Layer Neural Network=========")
+    print("\n=========RUNNING 1 Layer Neural Network=========\n")
     neuralOne()
-    print("=========RUNNING 5 Layer Neural Network=========")
+    print("\n=========RUNNING 5 Layer Neural Network=========\n")
     neuralFive()

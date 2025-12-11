@@ -73,3 +73,6 @@ def naiveBayesW2V ():
     print("\n=== Cross-Validation Summary ===")
     print("Fold Accuracies:", accuracies)
     print("Mean CV Accuracy:", np.mean(accuracies))
+
+if __name__ == "__main__":
+    naiveBayesW2V()

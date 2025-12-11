@@ -101,3 +101,6 @@ def neuralOne ():
     print(f"Average prediction time per fold: {avg_predict_time:.5f} s")
     print("\nConfusion Matrix (all folds):")
     print(cm)
+
+if __name__ == "__main__":
+    neuralOne()

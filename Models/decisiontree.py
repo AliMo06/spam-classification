@@ -1,8 +1,10 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import accuracy_score, confusion_matrix
 import joblib
+import numpy as np
 import os
 import sys
 
@@ -12,6 +14,7 @@ if project_root not in sys.path:
 	sys.path.insert(0, project_root)
 
 from Data.dataprocessing import load_and_clean_data
+from Data.crossvalidation import createFolds
 
 # load the cleaned data
 
@@ -70,25 +73,43 @@ def extract_features(df):
 from sklearn.tree import DecisionTreeClassifier
 
 def decisionTree():
-
     # Extract features
     X, y = extract_features(df)
+    folds = createFolds(y)  # your custom folding function
 
-    # Split into train/test
-    from sklearn.model_selection import train_test_split
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
-    # Train classifier
-    clf = DecisionTreeClassifier(random_state=42)
-    clf.fit(X_train, y_train)
+    accuracies = []
 
-    # Evaluate
-    y_pred = clf.predict(X_test)
-    from sklearn.metrics import accuracy_score, confusion_matrix
-    print("Accuracy:", accuracy_score(y_test, y_pred))
+    for i, (train_idx, test_idx) in enumerate(folds):
+        print(f"\n--- Fold {i+1} ---")
+
+        # Prepare train and test data
+        xTrain = [X[j] for j in train_idx]
+        xTest = [X[j] for j in test_idx]
+        yTrain = [y[j] for j in train_idx]
+        yTest = [y[j] for j in test_idx]
+
+        # Train Decision Tree classifier
+        clf = DecisionTreeClassifier(random_state=42)
+        clf.fit(xTrain, yTrain)
+
+        # Test model
+        yPrediction = clf.predict(xTest)
+        acc = accuracy_score(yTest, yPrediction)
+        accuracies.append(acc)
+
+        #output
+        print(f"Accuracy Fold {i+1}: {acc:.4f}")
+        print("Confusion Matrix:")
+        print(confusion_matrix(yTest, yPrediction))
+        print("Classification Report:")
+        print(classification_report(yTest, yPrediction))
+
+    print(f"\nMean Cross-Validation Accuracy: {np.mean(accuracies):.4f}")
+
+    print("Accuracy:", accuracy_score(yTest, yPrediction))
     print("Confusion Matrix:")
-    print(confusion_matrix(y_test, y_pred))
-
+    print(confusion_matrix(yTest, yPrediction))
 
     # Save it
     save_dir = os.path.dirname(os.path.abspath(__file__))
@@ -96,3 +117,6 @@ def decisionTree():
     model_path = os.path.join(save_dir, "decision_tree_model.joblib")
     joblib.dump(clf, model_path)
     print(f"Model saved to {model_path}")
+
+if __name__ == "__main__":
+    decisionTree()
