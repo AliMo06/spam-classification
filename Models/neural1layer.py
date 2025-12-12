@@ -3,7 +3,7 @@ import sys
 import time
 import numpy as np
 
-from sklearn.metrics import accuracy_score, confusion_matrix
+from sklearn.metrics import accuracy_score, confusion_matrix, precision_score, recall_score, f1_score, matthews_corrcoef
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.neural_network import MLPClassifier
 
@@ -92,15 +92,30 @@ def neuralOne ():
     avg_predict_time = np.mean(fold_predict_times)
 
     cm = confusion_matrix(all_y_true, all_y_pred)
+    cm = confusion_matrix(all_y_true, all_y_pred)
+    precision = precision_score(all_y_true, all_y_pred)
+    recall = recall_score(all_y_true, all_y_pred)
+    f1 = f1_score(all_y_true, all_y_pred)
+    mcc = matthews_corrcoef(all_y_true, all_y_pred)
 
-    print("\nCross-Validation Summary:")
+    print("\n=== CROSS-VALIDATION SUMMARY ===")
     for i, acc in enumerate(fold_accuracies, start=1):
         print(f"Fold {i} accuracy: {acc:.4f}")
-    print(f"\nAverage accuracy: {avg_accuracy:.4f}")
-    print(f"Average training time per fold: {avg_train_time:.3f} s")
-    print(f"Average prediction time per fold: {avg_predict_time:.5f} s")
+    print(f"Mean Accuracy: {avg_accuracy:.4f}")
+    print(f"Average Training Time per Fold: {avg_train_time:.3f} s")
+    print(f"Average Prediction Time per Fold: {avg_predict_time:.5f} s")
     print("\nConfusion Matrix (all folds):")
     print(cm)
+    print("\n==================== METRICS SUMMARY ====================")
+    print(f"Accuracy: {avg_accuracy:.4f}")
+    print(f"Precision: {precision:.4f}")
+    print(f"Recall: {recall:.4f}")
+    print(f"F1 Score: {f1:.4f}")
+    print(f"MCC: {mcc:.4f}")
+    print("=========================================================")
+
+
+
 
 if __name__ == "__main__":
     neuralOne()
